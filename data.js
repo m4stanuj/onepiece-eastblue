@@ -1,5 +1,5 @@
 ﻿const d = [
-  {id:"luffy",rel:"Mentor: Shanks. Ally: Zoro, Nami, Usopp, Sanji. Enemy: Arlong.",
+  {id:"luffy",name:"MONKEY D. LUFFY",rel:"Mentor: Shanks. Ally: Zoro, Nami, Usopp, Sanji. Enemy: Arlong.",
    crew:"Straw Hat Pirates â€” Captain",st:"DEAD OR ALIVE",bg:"#1a1410",th:"S",
    bio:"The boy who ate the Gomu Gomu no Mi and became rubber. Set sail from Foosha Village at 17 to become King of the Pirates. Defeated Arlong, toppled entire regimes, and earned the respect of Red-Haired Shanks. His willpower and sense of freedom are absolute.",
    qt:"\"I don't want to conquer anything. I just want to be the Pirate King â€” the freest man on the sea!\"",
@@ -123,7 +123,9 @@ const R = {
   krieg:{ally:"Gin, Pearl, Krieg Fleet",enemy:"Mihawk, Sanji, Luffy"}
 };
 
-const t = d.reduce((s,p)=>s+parseInt(p.b.replace(/,/g,'')),0);
+const bountyValue = p => Number(p.b?.replace(/,/g,''));
+const s = d.filter(p => Number.isFinite(bountyValue(p))).sort((a, b) => bountyValue(b) - bountyValue(a));
+const t = s.reduce((sum, p) => sum + bountyValue(p), 0);
 
 const T = {S:{l:"MAXIMUM",c:"#ff4444"},A:{l:"CRITICAL",c:"#ff8833"},B:{l:"HIGH",c:"#ffaa33"},C:{l:"MODERATE",c:"#ffcc33"},D:{l:"LOW",c:"#aaaaaa"}};
 
@@ -155,7 +157,6 @@ const F = [
 const b = {S:0,A:0,B:0,C:0,D:0};
 d.forEach(p=>b[p.th]++);
 
-const a = Math.round(t/d.length);
-const x = Math.max(...d.map(p=>parseInt(p.b.replace(/,/g,''))));
-const n = Math.min(...d.map(p=>parseInt(p.b.replace(/,/g,''))));
-const s = [...d].sort((a,b)=>parseInt(b.b.replace(/,/g,''))-parseInt(a.b.replace(/,/g,'')));
+const a = Math.round(t/s.length);
+const x = bountyValue(s[0]);
+const n = bountyValue(s[s.length - 1]);

@@ -1,10 +1,10 @@
 ﻿// ========== BUILD INTRO ==========
-document.body.innerHTML+=`<section class="poster" id="intro" style="background:radial-gradient(ellipse at 50% 40%,#1a1410 0%,#050302 100%)">
+document.body.innerHTML+=`<section class="poster" id="intro" data-nav-label="Archive overview" style="background:radial-gradient(ellipse at 50% 40%,#1a1410 0%,#050302 100%)">
   <div class="big-title anim">WANTED<span class="sub">EAST BLUE Â· ONE PIECE</span><span class="marine-seal">âš“ MARINES HEADQUARTERS Â· OFFICIAL BOUNTY ARCHIVE</span></div>
   <div class="tagline anim d2">"The World Government's Most Wanted â€” East Blue Division"</div>
   <div class="stats-row anim d3">
     <div class="stat-item"><div class="stat-num">${d.length}</div><div class="stat-label">Registered Targets</div></div>
-    <div class="stat-item"><div class="stat-num">Î¾ ${(t/1e9).toFixed(2)}B</div><div class="stat-label">Total Active Bounty</div></div>
+    <div class="stat-item"><div class="stat-num">Î¾ ${(t/1e9).toFixed(2)}B</div><div class="stat-label">Total Recorded Bounty</div></div>
     <div class="stat-item"><div class="stat-num">${d.filter(p=>p.st==='DEAD OR ALIVE').length}</div><div class="stat-label">At Large</div></div>
     <div class="stat-item"><div class="stat-num">${d.filter(p=>p.st==='DEFEATED').length}</div><div class="stat-label">Eliminated</div></div>
     <div class="stat-item"><div class="stat-num">${d.filter(p=>p.df!=='None'&&p.df!=='None â€” pure Hati'&&p.df!=='None (pure Haki)').length}</div><div class="stat-label">Devil Fruit Users</div></div>
@@ -19,7 +19,7 @@ d.forEach((p,i)=>{
   const t = T[p.th];
   const sClr = p.st==='DEFEATED'?'#cc2222':'var(--gold)';
   const sBg = p.st==='DEFEATED'?'rgba(204,34,34,.05)':'rgba(212,168,83,.05)';
-  document.body.innerHTML+=`<section class="poster" id="${p.id}" style="background:radial-gradient(ellipse at 25% 50%,${p.bg} 0%,#050302 100%)">
+  document.body.innerHTML+=`<section class="poster" id="${p.id}" data-nav-label="${p.name}" style="background:radial-gradient(ellipse at 25% 50%,${p.bg} 0%,#050302 100%)">
     <div class="poster-left">
       <div class="img-frame anim">
         <div class="fc T"></div><div class="fc tr"></div><div class="fc bl"></div><div class="fc br"></div>
@@ -33,8 +33,8 @@ d.forEach((p,i)=>{
     </div>
     <div class="poster-right">
       <div class="char-name anim d1">${p.name}</div>
-      <div class="char-epithet anim d2">${p.ep}</div>
-      <div class="char-bounty anim d3"><span class="berry">Î¾</span>${p.b}</div>
+      ${p.ep ? `<div class="char-epithet anim d2">${p.ep}</div>` : ''}
+      <div class="char-bounty anim d3">${p.b ? `<span class="berry">Î¾</span>${p.b}` : 'Bounty unavailable'}</div>
       <div class="char-crew anim d3">${p.crew}</div>
       <div class="char-status anim d3" style="border-color:${sClr};color:${sClr};background:${sBg}">${p.st}</div>
       <div class="threat-meter anim d4">
@@ -86,15 +86,7 @@ d.forEach((p,i)=>{
 });
 
 // ========== EAST BLUE MAP ==========
-const m = [
-  {n:"Luffy",x:52,y:38,c:"#d4a853",id:"luffy"},{n:"Zoro",x:58,y:45,c:"#7ab87a",id:"zoro"},
-  {n:"Nami",x:55,y:42,c:"#cc77cc",id:"nami"},{n:"Usopp",x:48,y:52,c:"#cccc77",id:"usopp"},
-  {n:"Sanji",x:60,y:55,c:"#7799cc",id:"sanji"},{n:"Shanks",x:45,y:30,c:"#cc4444",id:"shanks"},
-  {n:"Buggy",x:40,y:58,c:"#cc44cc",id:"buggy"},{n:"Arlong",x:55,y:48,c:"#44aacc",id:"arlong"},
-  {n:"Kuro",x:48,y:50,c:"#888888",id:"kuro"},{n:"Krieg",x:62,y:52,c:"#4488aa",id:"krieg"}
-];
-
-document.body.innerHTML+=`<section class="poster" id="map-section" style="background:radial-gradient(ellipse at 50% 40%,#0a0a0f 0%,#050302 100%)">
+document.body.innerHTML+=`<section class="poster" id="map-section" data-nav-label="East Blue map" style="background:radial-gradient(ellipse at 50% 40%,#0a0a0f 0%,#050302 100%)">
   <h2 class="anim">âœ¦ EAST BLUE Â· OPERATIONAL THEATER âœ¦</h2>
   <div class="map-sub anim d2">Known locations and last sightings of all registered targets</div>
   <div class="map-container anim d3">
@@ -125,11 +117,13 @@ document.body.innerHTML+=`<section class="poster" id="map-section" style="backgr
       </g>
       <text x="350" y="22" fill="rgba(212,168,83,.08)" font-size="11" text-anchor="middle" font-family="serif" letter-spacing="5">EAST BLUE Â· NAVAL CHART</text>
       ${m.map(l=>`
-        <g filter="url(#mapGlow)">
-          <circle cx="${l.x*7}" cy="${l.y*7}" r="5" fill="${l.c}" opacity=".9" cursor="pointer" onclick="document.getElementById('${l.id}').scrollIntoView({behavior:'smooth'})"/>
-          <circle cx="${l.x*7}" cy="${l.y*7}" r="15" fill="url(#glowG)" opacity=".5"/>
-          <text x="${l.x*7+9}" y="${l.y*7+3}" fill="${l.c}" font-size="5.5" font-family="sans-serif" opacity=".75" cursor="pointer" onclick="document.getElementById('${l.id}').scrollIntoView({behavior:'smooth'})">${l.n}</text>
-        </g>`).join('')}
+        <a class="map-link" href="#${l.id}" aria-label="View ${l.n}'s poster">
+          <g filter="url(#mapGlow)">
+            <circle class="map-marker" cx="${l.x*7}" cy="${l.y*7}" r="5" fill="${l.c}" opacity=".9" cursor="pointer"/>
+            <circle cx="${l.x*7}" cy="${l.y*7}" r="15" fill="url(#glowG)" opacity=".5"/>
+            <text x="${l.x*7+9}" y="${l.y*7+3}" fill="${l.c}" font-size="5.5" font-family="sans-serif" opacity=".75" cursor="pointer">${l.n}</text>
+          </g>
+        </a>`).join('')}
     </svg>
   </div>
   <div class="map-legend anim d4">
@@ -142,15 +136,15 @@ document.body.innerHTML+=`<section class="poster" id="map-section" style="backgr
 </section>`;
 
 // ========== GALLERY ==========
-document.body.innerHTML+=`<section class="poster" id="gallery" style="background:radial-gradient(ellipse at 50% 40%,#0f0b08 0%,#050302 100%)">
+document.body.innerHTML+=`<section class="poster" id="gallery" data-nav-label="Target gallery" style="background:radial-gradient(ellipse at 50% 40%,#0f0b08 0%,#050302 100%)">
   <h2 class="anim">âœ¦ REGISTERED TARGETS Â· COMPLETE ROSTER âœ¦</h2>
   <div class="grid anim d2">${d.map(p=>{
-    const t=T[p.th];return `<div class="gallery-item" onclick="document.getElementById('${p.id}').scrollIntoView({behavior:'smooth'})"><img src="${p.img}" alt="${p.name}" loading="lazy"><div class="g-name">${p.name}</div><div class="g-bounty">Î¾${p.b}</div><div class="g-threat" style="color:${t.c}">${p.th}</div></div>`;
+    const t=T[p.th];return `<a class="gallery-item" href="#${p.id}" aria-label="View ${p.name}'s poster"><img src="${p.img}" alt="" loading="lazy"><div class="g-name">${p.name}</div><div class="g-bounty">${p.b ? 'Î¾' + p.b : 'Bounty unavailable'}</div><div class="g-threat" style="color:${t.c}">${p.th}</div></a>`;
   }).join('')}</div>
 </section>`;
 
 // ========== TIMELINE ==========
-document.body.innerHTML+=`<section class="poster" id="timeline-sec" style="background:radial-gradient(ellipse at 50% 40%,#0a0806 0%,#050302 100%)">
+document.body.innerHTML+=`<section class="poster" id="timeline-sec" data-nav-label="Chronology" style="background:radial-gradient(ellipse at 50% 40%,#0a0806 0%,#050302 100%)">
   <h2 class="anim">âœ¦ EAST BLUE Â· CHRONOLOGY âœ¦</h2>
   <div class="T-sub anim d2">Major events in the East Blue saga â€” as recorded by Marine Intelligence</div>
   <div class="timeline anim d3">
@@ -173,23 +167,7 @@ document.body.innerHTML+=`<section class="poster" id="timeline-sec" style="backg
 </section>`;
 
 // ========== DEVIL FRUIT ENCYCLOPEDIA ==========
-const F = [
-  {n:"Gomu Gomu no Mi",t:"Paramecia",u:"Monkey D. Luffy",tc:"p",d:"Grants the user a rubber body â€” stretchable, impact-resistant, and immune to electricity. The user becomes a 'Rubber Human' with unlimited stretching potential.",
-   a:"\"I'm made of rubber!\" â€” Luffy's signature declaration"},
-  {n:"Bara Bara no Mi",t:"Paramecia",u:"Buggy the Star Clown",tc:"p",d:"Allows the user to split their body into floating segments at will. The user can control each part independently and reassemble at any time.",
-   a:"\"Chop-Chop! My body can't be cut!\" â€” Buggy's immunity to blades"},
-  {n:"Hana Hana no Mi",t:"Paramecia",u:"Nico Robin",tc:"p",d:"Allows the user to sprout copies of any body part from any surface. Can create giant limbs, eyes, and ears anywhere within range.",
-   a:"\"I can bloom anywhere!\" â€” Robin's versatile ability"},
-  {n:"Baku Baku no Mi",t:"Paramecia",u:"Wapol (future Drum Island)",tc:"p",d:"Grants the ability to eat anything â€” metal, wood, even other people â€” and transform the consumed material into body mass or combine it with the user's body.",
-   a:"Used by Wapol â€” not yet encountered in East Blue"},
-  {n:"Moku Moku no Mi",t:"Logia",u:"Smoker",tc:"l",d:"Transforms the user into smoke itself. Standard slashing and bludgeoning attacks pass right through. The user can control and shape smoke at will.",
-   a:"\"White Blow!\" â€” Smoker's signature smoke attack"},
-  {n:"Supa Supa no Mi",t:"Paramecia",u:"Daz Bonez (Mr. 1, future)",tc:"p",d:"Allows the user to turn any part of their body into steel blades. The user becomes a 'Blade Human' with permanent, razor-sharp edges.",
-   a:"Encountered later in Baroque Works â€” not yet active in East Blue"},
-  {n:"Yami Yami no Mi",t:"Logia",u:"Marshall D. Teach (Blackbeard, future)",tc:"l",d:"Darkness incarnate. Can suck in anything at infinite mass â€” including other Devil Fruit powers. Nullifies all other Devil Fruit abilities on touch.",
-   a:"The most dangerous Logia â€” not yet encountered in East Blue"}
-];
-document.body.innerHTML+=`<section class="poster" id="F-section" style="background:radial-gradient(ellipse at 50% 40%,#0a0a12 0%,#050302 100%)">
+document.body.innerHTML+=`<section class="poster" id="F-section" data-nav-label="Devil Fruit encyclopedia" style="background:radial-gradient(ellipse at 50% 40%,#0a0a12 0%,#050302 100%)">
   <h2 class="anim">âœ¦ DEVIL FRUIT ENCYCLOPEDIA âœ¦</h2>
   <div class="F-sub anim d2">Registered Devil Fruits encountered in the East Blue theater â€” classified by Marine R&amp;D</div>
   <div class="F-grid anim d3">${F.map(F=>`
@@ -203,16 +181,10 @@ document.body.innerHTML+=`<section class="poster" id="F-section" style="backgrou
 </section>`;
 
 // ========== BOUNTY STATISTICS ==========
-const b = {S:0,A:0,B:0,C:0,D:0};
-d.forEach(p=>b[p.th]++);
-const a = Math.round(t/d.length);
-const x = Math.max(...d.map(p=>parseInt(p.b.replace(/,/g,''))));
-const n = Math.min(...d.map(p=>parseInt(p.b.replace(/,/g,''))));
-const s = [...d].sort((a,b)=>parseInt(b.b.replace(/,/g,''))-parseInt(a.b.replace(/,/g,'')));
 
-document.body.innerHTML+=`<section class="poster" id="stats-sec" style="background:radial-gradient(ellipse at 50% 40%,#0a0a0f 0%,#050302 100%)">
+document.body.innerHTML+=`<section class="poster" id="stats-sec" data-nav-label="Bounty statistics" style="background:radial-gradient(ellipse at 50% 40%,#0a0a0f 0%,#050302 100%)">
   <h2 class="anim">âœ¦ BOUNTY STATISTICS Â· DATA SUMMARY âœ¦</h2>
-  <div class="st-sub anim d2">Analytical breakdown of all registered East Blue bounties â€” compiled by Marine Intelligence</div>
+  <div class="st-sub anim d2">Analytical breakdown of recorded East Blue bounties â€” compiled by Marine Intelligence</div>
   <div class="st-grid anim d3">
     <div class="st-card"><div class="st-num">${d.length}</div><div class="st-lbl">Total Targets</div><div class="st-bar-wrap"><div class="st-bar-fill" style="width:100%"></div></div></div>
     <div class="st-card"><div class="st-num">Î¾ ${(t/1e9).toFixed(2)}B</div><div class="st-lbl">Combined Bounty</div><div class="st-bar-wrap"><div class="st-bar-fill" style="width:100%"></div></div></div>
@@ -245,17 +217,32 @@ document.body.innerHTML+=`<section class="poster" id="stats-sec" style="backgrou
 // ========== STATUS BAR ==========
 document.body.innerHTML+=`<div class="status-bar">
   <div class="left"><div class="logo"><span class="seal">âš“</span>MARINES H.Q.</div></div>
-  <div class="total-bounty">TOTAL BOUNTY: <strong>Î¾ ${t.toLocaleString()}</strong> Â· TARGETS: <strong>${d.length}</strong> Â· ACTIVE: <strong>${d.filter(p=>p.st==='DEAD OR ALIVE').length}</strong></div>
+  <div class="total-bounty">RECORDED BOUNTY: <strong>Î¾ ${t.toLocaleString()}</strong> Â· TARGETS: <strong>${d.length}</strong> Â· ACTIVE: <strong>${d.filter(p=>p.st==='DEAD OR ALIVE').length}</strong></div>
   <div class="controls">
-    <button class="ctrl-btn" id="soundToggle">â™« Ambience</button>
-    <button class="ctrl-btn" id="topBtn">â†‘ Top</button>
+    <button class="ctrl-btn" id="soundToggle" type="button" aria-pressed="false"><span aria-hidden="true">♫</span> Ambience</button>
+    <a class="ctrl-btn" id="topBtn" href="#intro"><span aria-hidden="true">↑</span> Top</a>
   </div>
 </div>`;
 
 // ========== NAV DOTS ==========
 const allSecs = document.querySelectorAll('.poster');
-const nav = document.createElement('nav'); nav.className='nav-dots';
-allSecs.forEach((s,j)=>{const d=document.createElement('div');d.className='nav-dot'+(j===0?' active':'');d.setAttribute('data-tip',d[j]?d[j].name:'Section');d.onclick=()=>s.scrollIntoView({behavior:'smooth'});nav.appendChild(d)});
+const nav = document.createElement('nav');
+nav.className = 'nav-dots';
+nav.setAttribute('aria-label', 'Archive sections');
+const navLinks = Array.from(allSecs, (section, index) => {
+  section.tabIndex = -1;
+  const link = document.createElement('a');
+  link.className = 'nav-dot';
+  link.href = '#' + section.id;
+  link.dataset.tip = section.dataset.navLabel;
+  link.setAttribute('aria-label', section.dataset.navLabel);
+  if (index === 0) {
+    link.classList.add('active');
+    link.setAttribute('aria-current', 'location');
+  }
+  nav.appendChild(link);
+  return link;
+});
 document.body.appendChild(nav);
 
 // ========== PARTICLES ==========
@@ -281,7 +268,11 @@ document.querySelectorAll('.poster').forEach(s=>{
       if(e.isIntersecting){
         e.target.classList.add('visible');
         const idx = Array.from(allSecs).indexOf(e.target);
-        document.querySelectorAll('.nav-dot').forEach((d,j)=>d.classList.toggle('active',j===idx));
+        navLinks.forEach((link, index) => {
+          link.classList.toggle('active', index === idx);
+          if (index === idx) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
         const sn = document.getElementById('secNum');
         if(sn) sn.textContent = String(idx+1).padStart(2,'0');
       }
@@ -321,7 +312,7 @@ document.getElementById('soundToggle').addEventListener('click',function(){
     ns.connect(nf);nf.connect(ng);ng.connect(aCtx.destination);ns.start();
     o1._ns=ns;o1._ng=ng;
     gN.gain.linearRampToValueAtTime(.04,aCtx.currentTime+2.5);
-    sP=true;this.textContent='â™« Stop';this.classList.add('active');
+    sP=true;this.setAttribute('aria-pressed','true');this.classList.add('active');
   }else{
     gN&&gN.gain.linearRampToValueAtTime(0,aCtx.currentTime+1.2);
     o1._ng&&o1._ng.gain.linearRampToValueAtTime(0,aCtx.currentTime+1.2);
@@ -330,23 +321,14 @@ document.getElementById('soundToggle').addEventListener('click',function(){
       try{o1._ns&&o1._ns.stop()}catch(e){}
       aCtx&&aCtx.close();sP=false;
     },1800);
-    this.textContent='â™« Ambience';this.classList.remove('active');
+    this.setAttribute('aria-pressed','false');this.classList.remove('active');
   }
 });
-
-// ========== TOP BUTTON ==========
-document.getElementById('topBtn').addEventListener('click',()=>document.getElementById('intro').scrollIntoView({behavior:'smooth'}));
 
 // ========== SCROLL PROGRESS ==========
 const spBar = document.getElementById('scrollProgress');
 window.addEventListener('scroll',()=>{
   const h = document.documentElement;
   spBar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%';
-});
-
-// ========== KEYBOARD ==========
-document.addEventListener('keydown',e=>{
-  if(e.key==='ArrowDown'||e.key==='ArrowRight'){e.preventDefault();const a=document.querySelector('.nav-dot.active');a&&a.nextElementSibling?a.nextElementSibling.click():document.querySelector('.nav-dot')?.click()}
-  if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();const a=document.querySelector('.nav-dot.active');a&&a.previousElementSibling&&a.previousElementSibling.click()}
 });
 
